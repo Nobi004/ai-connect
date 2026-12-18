@@ -1,0 +1,14 @@
+.git
+.github
+**/__pycache__
+**/.venv
+**/.pytest_cache
+**/node_modules
+web/dist
+server/forms
+server/data
+**/*.db
+.env
+.env.*
+*.md
+!README.md

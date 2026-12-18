@@ -1,0 +1,49 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------- Node / web ----------
+node_modules/
+web/dist/
+coverage/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ---------- Generated data ----------
+# Forms are rebuilt by scripts/make_forms.py (same seed, same output)
+server/forms/
+server/data/
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------- Secrets and local config ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Personal working notes ----------
+PROMPTS.md
+
+# ---------- Editors and OS ----------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Logs ----------
+*.log
