@@ -53,15 +53,25 @@ npm test
 npm run lint
 ```
 
+Docker (from the repo root; builds the web page, installs Python 3.12 + Tesseract,
+the server project and the synthetic forms, then serves page and MCP on one origin):
+
+```bash
+docker build -t formdesk .
+docker run -p 8000:8000 formdesk
+```
+
 Manual test results: automated tests cover tool wiring, annotations, bounded inputs,
 progress, cancellation, run-once save, rules and the page tests (tool cards, approval
 card, approval policy, full tool loop with a fake model session). Live checks (connect
-with ChatGPT, stop a long call, close the tab during a save) still need the manual run
-on a live link.
+with ChatGPT, stop a long call, close the tab during a save, one long call over 60
+seconds) still need the manual run on a live link.
 
 ## Next steps
 
 - MCP tasks (mentioning as next step).
 - Visitor uploads.
-- Docker: one image with Python, Tesseract and the built web page, served by
-  FastAPI on one origin (planned for Day 4).
+- Host on a free Docker host (Render or Hugging Face Spaces); the host must keep a
+  streaming request open 3+ minutes without buffering. Note that the first load can
+  be slow on a free host.
+- Record a 2 minute video.

@@ -1,10 +1,10 @@
-"""FastAPI app: /healthz, mounts MCP at /api/mcp, serves web/dist."""
+"""FastAPI app: /healthz, mounts MCP at /api/mcp, serves the built web page."""
 
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config
@@ -21,10 +21,25 @@ async def lifespan(app: FastAPI):
         yield
 
 
+def _web_dist() -> Path | None:
+    """Locate the built web page (web/dist), or None if it does not exist.
+
+    Source checkout: two or three levels above this file
+    (server/formdesk/app.py -> <repo>/web/dist).
+    Docker layout: one level above (formdesk/app.py at the root).
+    """
+    here = Path(__file__).resolve()
+    for parent in (here.parent.parent, here.parent.parent.parent):
+        candidate = parent / "web" / "dist"
+        if candidate.is_dir():
+            return candidate
+    return None
+
+
 def create_app() -> FastAPI:
     # The public MCP path is the streamable_http_path; mount the transport
     # under the app root so requests to MCP_PATH reach it directly. The
-    # /healthz route is registered first and takes precedence over the mount.
+    # /healthz and web routes are registered first and take precedence.
     mcp_app = server.streamable_http_app(
         streamable_http_path=config.MCP_PATH,
         stateless_http=True,
@@ -42,11 +57,20 @@ def create_app() -> FastAPI:
     async def healthz():
         return {"status": "ok"}
 
-    app.mount("/", mcp_app)
+    # Serve the built web page (only if it exists). The index route and
+    # the /assets mount come before the catch-all MCP mount so they win.
+    dist = _web_dist()
+    if dist is not None:
+        index = dist / "index.html"
 
-    # Serve the built web page in production (only if it exists).
-    dist = Path(__file__).resolve().parent.parent / "web" / "dist"
-    if dist.is_dir():
-        app.mount("/", StaticFiles(directory=str(dist), html=True), name="web")
+        @app.get("/", include_in_schema=False)
+        async def web_index():
+            return FileResponse(index)
+
+        assets = dist / "assets"
+        if assets.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets)))
+
+    app.mount("/", mcp_app)
 
     return app
