@@ -17,6 +17,12 @@ const done: ToolActivity = {
   }),
 }
 
+const declined: ToolActivity = {
+  call: { id: '3', name: 'save_claim_record', arguments: { form_id: 'form-01' } },
+  result: null,
+  approval: { status: 'declined' },
+}
+
 describe('ToolCard', () => {
   it('shows the plain name and a working state while the result is null', () => {
     render(<ToolCard activity={running} />)
@@ -28,5 +34,11 @@ describe('ToolCard', () => {
     render(<ToolCard activity={done} />)
     expect(screen.getByText('policy_number')).toBeInTheDocument()
     expect(screen.getByText(/CL-100/)).toBeInTheDocument()
+  })
+
+  it('shows Declined for a call the visitor declined', () => {
+    render(<ToolCard activity={declined} />)
+    expect(screen.getByText('save a claim record')).toBeInTheDocument()
+    expect(screen.getByText('Declined')).toBeInTheDocument()
   })
 })

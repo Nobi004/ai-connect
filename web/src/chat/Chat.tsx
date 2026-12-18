@@ -2,13 +2,19 @@ import { useState } from 'react'
 import { McpToolSource } from '@tensorpass/aiconnect'
 import { useAiChat } from '@tensorpass/aiconnect-react'
 import { SYSTEM_PROMPT } from '../lib/systemPrompt'
+import { APPROVAL_SETTING } from '../lib/approval'
 import ToolCard from './ToolCard'
+import ApprovalCard from './ApprovalCard'
 
 // Created once per page so the connection stays open.
 const tools = new McpToolSource('/api/mcp', 'FormDesk')
 
 export default function Chat() {
-  const { turns, send, stop, dropFailedTurn, error } = useAiChat({ system: SYSTEM_PROMPT, tools })
+  const { turns, send, stop, dropFailedTurn, error } = useAiChat({
+    system: SYSTEM_PROMPT,
+    tools,
+    approval: APPROVAL_SETTING,
+  })
   const [question, setQuestion] = useState('')
 
   return (
@@ -20,7 +26,13 @@ export default function Chat() {
             <p className="turn-question">{turn.question}</p>
             <p className="turn-answer">{turn.answer}</p>
             {turn.tools.map((activity) => (
-              <ToolCard key={activity.call.id} activity={activity} />
+              <div key={activity.call.id}>
+                {activity.approval && activity.approval.status === 'pending' ? (
+                  <ApprovalCard activity={activity} />
+                ) : (
+                  <ToolCard activity={activity} />
+                )}
+              </div>
             ))}
           </div>
         ))}

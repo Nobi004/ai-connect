@@ -57,6 +57,16 @@ function ResultTable({ result }: { result: string }) {
 
 export default function ToolCard({ activity }: ToolCardProps) {
   const { call, result } = activity
+  const approvalStatus = activity.approval?.status
+  // A call the visitor declined on its approval card never runs.
+  if (result === null && (approvalStatus === 'declined' || approvalStatus === 'blocked')) {
+    return (
+      <div className="tool-card">
+        <p className="tool-card-name">{plainToolName(call.name)}</p>
+        <p className="tool-card-running">Declined</p>
+      </div>
+    )
+  }
   const running = result === null
   return (
     <div className="tool-card">
