@@ -1,0 +1,29 @@
+{
+  "forms": [
+    {
+      "id": "form-01",
+      "type": "claim",
+      "pages": 3
+    },
+    {
+      "id": "form-02",
+      "type": "invoice",
+      "pages": 2
+    },
+    {
+      "id": "form-03",
+      "type": "claim",
+      "pages": 4
+    },
+    {
+      "id": "form-04",
+      "type": "invoice",
+      "pages": 2
+    },
+    {
+      "id": "form-05",
+      "type": "claim",
+      "pages": 3
+    }
+  ]
+}
