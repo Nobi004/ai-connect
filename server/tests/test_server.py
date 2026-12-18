@@ -90,3 +90,17 @@ async def test_search_forms(env):
     async with Client(server) as client:
         result = _unwrap(await client.call_tool("search_forms", {"query": "Amount"}))
     assert result["results"] == []
+
+
+@pytest.mark.anyio
+async def test_search_forms_query_too_long(env):
+    async with Client(server) as client:
+        result = await client.call_tool("search_forms", {"query": "x" * 300})
+    assert result.is_error is True
+
+
+@pytest.mark.anyio
+async def test_get_claim_record_bad_form_id(env):
+    async with Client(server) as client:
+        result = await client.call_tool("get_claim_record", {"form_id": "nope"})
+    assert result.is_error is True

@@ -13,6 +13,9 @@ from .config import MCP_PATH
 READ_ONLY = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 WRITE = ToolAnnotations(readOnlyHint=False, openWorldHint=False)
 
+# A search query is capped so a huge argument cannot scan every page.
+MAX_QUERY_LENGTH = 200
+
 server = MCPServer(name="formdesk", version="0.1.0")
 
 
@@ -47,6 +50,8 @@ async def extract_fields(form_id: str, ctx: Context):
     annotations=READ_ONLY,
 )
 async def search_forms(query: str):
+    if len(query) > MAX_QUERY_LENGTH:
+        raise ValueError(f"query too long: {len(query)} characters (max {MAX_QUERY_LENGTH})")
     return {"results": search.search_forms(extraction.cached_texts(), query)}
 
 
@@ -57,6 +62,7 @@ async def search_forms(query: str):
     annotations=READ_ONLY,
 )
 async def get_claim_record(form_id: str):
+    catalog.validate_form_id(form_id)
     return store.get_claim_record(form_id)
 
 
