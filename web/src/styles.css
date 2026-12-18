@@ -1,0 +1,36 @@
+.chat {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.turn {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.turn-question {
+  font-weight: bold;
+}
+
+.turn-answer {
+  white-space: pre-wrap;
+}
+
+.tool-card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.tool-card-running {
+  color: #666;
+}
+
+.tool-card-fields {
+  border-collapse: collapse;
+  width: 100%;
+}
