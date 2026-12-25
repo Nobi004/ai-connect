@@ -61,17 +61,42 @@ docker build -t formdesk .
 docker run -p 8000:8000 formdesk
 ```
 
+### Deploy on Render (free)
+
+The Dockerfile builds the web page with Node, installs Python 3.12 + Tesseract
+and the server project in a `python:3.12-slim` stage, then starts uvicorn.
+To host it on Render's free tier:
+
+1. Create a Render account and open the Render Dashboard.
+2. Click *New*, choose *Web Service*, and set the *Language* to *Docker*
+   (the Dockerfile is at the repo root, so the path is already correct).
+3. Choose the *Free* compute plan and deploy.
+
+Render builds from the repo root (it also respects `.dockerignore`) and runs
+the image. Render sets `PORT=10000` for web services by default; the
+Dockerfile `CMD` binds to `${PORT:-8000}`, so no port setting is needed.
+
+Free web services spin down after 15 minutes without inbound traffic (the
+cold start takes about a minute, so the first load after an idle period can
+be slow). The service filesystem is also ephemeral: saved claim records
+(SQLite) are lost when the service spins down or redeploys. The server does
+not check Host headers by default (`FORMDESK_ALLOWED_HOSTS` unset), so
+requests to the `*.onrender.com` host work without extra configuration. If
+you set `FORMDESK_ALLOWED_HOSTS`, include the service hostname there.
+
 Manual test results: automated tests cover tool wiring, annotations, bounded inputs,
 progress, cancellation, run-once save, rules and the page tests (tool cards, approval
 card, approval policy, full tool loop with a fake model session). Live checks (connect
 with ChatGPT, stop a long call, close the tab during a save, one long call over 60
-seconds) still need the manual run on a live link.
+seconds) and the Docker build / free-host run still need the manual run on a live
+link.
 
 ## Next steps
 
 - MCP tasks (mentioning as next step).
 - Visitor uploads.
-- Host on a free Docker host (Render or Hugging Face Spaces); the host must keep a
-  streaming request open 3+ minutes without buffering. Note that the first load can
-  be slow on a free host.
+- The chosen free host is Render (see "Deploy on Render (free)"). Note that a
+  free host spins down after 15 idle minutes and the service can be restarted
+  at any time, so a streaming call of 3+ minutes may be cut by the host.
+  The first load can be slow on a free host.
 - Record a 2 minute video.

@@ -19,13 +19,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr t
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 WORKDIR /app/server
 COPY server/pyproject.toml server/uv.lock ./
-RUN uv sync
 COPY server/formdesk ./formdesk
 COPY server/forms ./forms
+# The project source is present now, so uv sync installs the real formdesk package.
+RUN uv sync
 # The app looks for web/dist two levels above the formdesk package
 # (server/formdesk/app.py -> <root>/web/dist), so put the build there.
 COPY --from=web-build /app/web/dist /app/web/dist
 ENV PYTHONPATH=/app/server
 ENV PATH="/app/server/.venv/bin:${PATH}"
 EXPOSE 8000
-CMD ["/app/server/.venv/bin/uvicorn", "formdesk.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# Render sets PORT for web services (default 10000). Bind to it, with 8000 as
+# the local default. Shell form is needed to expand ${PORT}.
+CMD ["/bin/sh", "-c", "exec /app/server/.venv/bin/uvicorn formdesk.app:create_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
