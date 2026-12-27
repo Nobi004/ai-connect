@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { McpToolSource } from '@tensorpass/aiconnect'
-import { useAiChat } from '@tensorpass/aiconnect-react'
+import { useAiChat, ConnectButton } from '@tensorpass/aiconnect-react'
 import { SYSTEM_PROMPT } from '../lib/systemPrompt'
 import { APPROVAL_SETTING } from '../lib/approval'
 import ToolCard from './ToolCard'
@@ -10,7 +10,7 @@ import ApprovalCard from './ApprovalCard'
 const tools = new McpToolSource('/api/mcp', 'FormDesk')
 
 export default function Chat() {
-  const { turns, send, stop, dropFailedTurn, error } = useAiChat({
+  const { turns, send, stop, dropFailedTurn, error, busy, connected } = useAiChat({
     system: SYSTEM_PROMPT,
     tools,
     approval: APPROVAL_SETTING,
@@ -43,24 +43,31 @@ export default function Chat() {
           <button type="button" onClick={dropFailedTurn}>Try again</button>
         </div>
       )}
-      <form
-        className="composer"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (question.trim()) {
-            send(question.trim())
-            setQuestion('')
-          }
-        }}
-      >
-        <input
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask a question"
-        />
-        <button type="submit">Send</button>
-        <button type="button" onClick={stop}>Stop</button>
-      </form>
+      {!connected && !busy ? (
+        <ConnectButton />
+      ) : (
+        <form
+          className="composer"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (question.trim()) {
+              send(question.trim())
+              setQuestion('')
+            }
+          }}
+        >
+          <input
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            placeholder="Ask a question"
+            disabled={!connected}
+          />
+          {connected && <button type="submit">Send</button>}
+          <button type="button" onClick={stop} disabled={!busy}>
+            Stop
+          </button>
+        </form>
+      )}
     </div>
   )
 }
