@@ -35,6 +35,22 @@ flowchart TD
 The MCP server is mounted at `/api/mcp` in FastAPI and also serves the built web page
 from `web/dist` when it exists. In development, Vite proxies `/api` to FastAPI.
 
+## Live demo
+
+Deployed on Render (free tier):
+
+```
+https://ai-connect-sv1w.onrender.com/
+```
+
+Health check:
+
+```
+https://ai-connect-sv1w.onrender.com/healthz
+```
+
+Free web services spin down after 15 minutes without inbound traffic, so the first load after an idle period can be slow (about a minute cold start).
+
 ## Run and test
 
 Server (from `server/`):
@@ -86,17 +102,21 @@ you set `FORMDESK_ALLOWED_HOSTS`, include the service hostname there.
 
 Manual test results: automated tests cover tool wiring, annotations, bounded inputs,
 progress, cancellation, run-once save, rules and the page tests (tool cards, approval
-card, approval policy, full tool loop with a fake model session). Live checks (connect
-with ChatGPT, stop a long call, close the tab during a save, one long call over 60
-seconds) and the Docker build / free-host run still need the manual run on a live
-link.
+card, approval policy, full tool loop with a fake model session). Live checks on the
+Render deployment (`https://ai-connect-sv1w.onrender.com/`):
+
+- `/healthz` returns `{"status":"ok"}`
+- The React page loads and shows "not connected" until an AI provider is linked
+
+Still to verify live: connect with ChatGPT/Claude/Gemini, run `list_forms`,
+run `extract_fields` over 60 seconds, stop-and-retry, close-tab-during-save,
+and same questions on two providers.
 
 ## Next steps
 
-- MCP tasks (mentioning as next step).
-- Visitor uploads.
-- The chosen free host is Render (see "Deploy on Render (free)"). Note that a
-  free host spins down after 15 idle minutes and the service can be restarted
-  at any time, so a streaming call of 3+ minutes may be cut by the host.
-  The first load can be slow on a free host.
+- Run the remaining live checks listed above.
 - Record a 2 minute video.
+- MCP tasks (mentioned as next step).
+- Visitor uploads.
+- CI workflow (`.github/workflows/ci.yml`) and `docs/` folder (move `PLAN.md` to
+  `docs/` and add `docs/architecture.md` with a mermaid diagram).

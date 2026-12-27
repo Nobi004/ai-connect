@@ -34,7 +34,7 @@ AI Connect (pin `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` to `0.
 ## Folder structure (keep to this)
 
 ```
-formdesk-aiconnect/
+ai-connect/
 ├── .github/workflows/ci.yml   # pytest, vitest, tsc --noEmit, lint
 ├── server/
 │   ├── pyproject.toml

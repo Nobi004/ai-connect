@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ai-connect
+    env: docker
+    plan: free
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthcheckPath: /healthz
+    autoDeploy: true
