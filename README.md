@@ -81,15 +81,18 @@ docker run -p 8000:8000 formdesk
 
 The Dockerfile builds the web page with Node, installs Python 3.12 + Tesseract
 and the server project in a `python:3.12-slim` stage, then starts uvicorn.
-To host it on Render's free tier:
+Deploys are triggered by CI, not by Render auto-deploy: when a push to `main`
+passes the test job, the CI `deploy` job POSTs to a Render deploy hook, which
+rebuilds and redeploys the service.
 
-1. Create a Render account and open the Render Dashboard.
-2. Click *New*, choose *Web Service*, and set the *Language* to *Docker*
-   (the Dockerfile is at the repo root, so the path is already correct).
-3. Choose the *Free* compute plan and deploy.
+The service itself is a Render web service created in the dashboard (Docker,
+Free plan, Dockerfile at the repo root). Then, one time only:
 
-Render builds from the repo root (it also respects `.dockerignore`) and runs
-the image. Render sets `PORT=10000` for web services by default; the
+1. Copy the *Deploy Hook URL* from the service's Settings page on Render.
+2. Add it as the repository secret `RENDER_DEPLOY_HOOK_URL` on GitHub
+   (Settings → Secrets and variables → Actions).
+
+Render sets `PORT=10000` for web services by default; the
 Dockerfile `CMD` binds to `${PORT:-8000}`, so no port setting is needed.
 
 Free web services spin down after 15 minutes without inbound traffic (the
@@ -105,7 +108,7 @@ progress, cancellation, run-once save, rules and the page tests (tool cards, app
 card, approval policy, full tool loop with a fake model session). Live checks on the
 Render deployment (`https://ai-connect-sv1w.onrender.com/`):
 
-- `/healthz` returns `{"status":"ok"}`
+- `/healthz` returns `"status":"ok"`
 - The React page loads and shows "not connected" until an AI provider is linked
 
 Still to verify live: connect with ChatGPT/Claude/Gemini, run `list_forms`,

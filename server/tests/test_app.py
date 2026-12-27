@@ -6,11 +6,20 @@ from starlette.routing import Mount
 import formdesk.app as appmod
 
 
-def test_healthz(env):
+def test_healthz(env, monkeypatch):
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
     client = TestClient(appmod.create_app())
     resp = client.get("/healthz")
     assert resp.status_code == 200
-    assert resp.json() == {"status": "ok"}
+    assert resp.json() == {"status": "ok", "commit": "dev"}
+
+
+def test_healthz_with_commit(env, monkeypatch):
+    monkeypatch.setenv("RENDER_GIT_COMMIT", "abcdef1234567890")
+    client = TestClient(appmod.create_app())
+    resp = client.get("/healthz")
+    assert resp.status_code == 200
+    assert resp.json() == {"status": "ok", "commit": "abcdef1"}
 
 
 def test_mcp_mounted(env):

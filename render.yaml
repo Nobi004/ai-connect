@@ -7,4 +7,6 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthcheckPath: /healthz
-    autoDeploy: true
+    # autoDeploy only applies to services created as a Render Blueprint.
+    # This service was created in the dashboard; deploys are triggered by the
+    # CI deploy job via a Render deploy hook instead.

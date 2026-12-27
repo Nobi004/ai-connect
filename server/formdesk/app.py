@@ -1,5 +1,6 @@
 """FastAPI app: /healthz, mounts MCP at /api/mcp, serves the built web page."""
 
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -55,7 +56,9 @@ def create_app() -> FastAPI:
 
     @app.get("/healthz")
     async def healthz():
-        return {"status": "ok"}
+        # Render sets RENDER_GIT_COMMIT at deploy time; "dev" locally.
+        commit = os.environ.get("RENDER_GIT_COMMIT", "dev")[:7]
+        return {"status": "ok", "commit": commit}
 
     # Serve the built web page (only if it exists). The index route and
     # the /assets mount come before the catch-all MCP mount so they win.
