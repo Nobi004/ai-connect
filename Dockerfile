@@ -6,6 +6,9 @@ WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+# Vite writes the key into the page at build time. Render passes env vars as build args.
+ARG VITE_TENSORPASS_SITE_KEY=""
+ENV VITE_TENSORPASS_SITE_KEY=$VITE_TENSORPASS_SITE_KEY
 RUN npm run build
 
 # Stage 2: runtime: Python 3.12, Tesseract for OCR, the server project,

@@ -32,8 +32,26 @@ describe('ToolCard', () => {
 
   it('shows a fields table when the result is available', () => {
     render(<ToolCard activity={done} />)
-    expect(screen.getByText('policy_number')).toBeInTheDocument()
+    expect(screen.getByText('Policy number')).toBeInTheDocument()
     expect(screen.getByText(/CL-100/)).toBeInTheDocument()
+  })
+
+  it('shows a value with its confidence, and "not found" for null or missing fields', () => {
+    const fields = { policy_number: { value: 'CL-55109', confidence: 0.9 }, amount: null }
+    const { container } = render(<ToolCard activity={{ ...done, result: JSON.stringify({ fields }) }} />)
+    expect(container).toHaveTextContent('CL-55109 (90%)')
+    // amount is null and date_of_loss is missing.
+    expect(screen.getAllByText('not found')).toHaveLength(2)
+  })
+
+  it('shows list_forms as a table', () => {
+    const activity: ToolActivity = {
+      call: { id: '4', name: 'list_forms', arguments: {} },
+      result: JSON.stringify({ forms: [{ id: 'form-02', type: 'invoice', pages: 2 }] }),
+    }
+    render(<ToolCard activity={activity} />)
+    expect(screen.getByRole('cell', { name: 'form-02' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: 'invoice' })).toBeInTheDocument()
   })
 
   it('shows Declined for a call the visitor declined', () => {

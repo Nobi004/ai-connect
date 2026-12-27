@@ -8,6 +8,23 @@ Wallet, and asks questions about scanned forms, like "What's the policy number o
 Rahman claim form?" or "Save the claim from form 3". The site holds no AI key and pays
 nothing for the AI.
 
+**Try it:** https://ai-connect-sv1w.onrender.com/. With the site key set, visitors get 3
+free answers in 24 hours with no install and no sign in, then can connect their own AI with
+AI Wallet or OpenRouter.
+
+Free answers go to TensorPass's free models, whose providers may train on what they receive.
+That is fine here because every form is synthetic, but don't type anything private.
+
+## Site key
+
+`VITE_TENSORPASS_SITE_KEY` is the public TensorPass site key (starts with `tpk_`). When it
+is empty there are no free answers and the page works without them.
+
+- Local: copy `web/.env.example` to `web/.env.local` and fill it in.
+- Render: add it under the service's *Environment*, then rebuild. The Dockerfile reads it
+  at build time, and the server publishes it at `/.well-known/tensorpass-site.txt` so
+  TensorPass Explore can list the site.
+
 ## What it shows
 
 - A Python MCP server (FastAPI + official `mcp` SDK) with 5 tools: `list_forms`,

@@ -10,8 +10,8 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@tensorpass/aiconnect": "0.1.24",
-    "@tensorpass/aiconnect-react": "0.1.24",
+    "@tensorpass/aiconnect": "0.1.27",
+    "@tensorpass/aiconnect-react": "0.1.27",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

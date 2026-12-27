@@ -22,6 +22,20 @@ def test_healthz_with_commit(env, monkeypatch):
     assert resp.json() == {"status": "ok", "commit": "abcdef1"}
 
 
+def test_tensorpass_site_with_key(env, monkeypatch):
+    monkeypatch.setenv("VITE_TENSORPASS_SITE_KEY", "tpk_test")
+    resp = TestClient(appmod.create_app()).get("/.well-known/tensorpass-site.txt")
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("text/plain")
+    assert resp.text == "tensorpass-key=tpk_test"
+
+
+def test_tensorpass_site_without_key(env, monkeypatch):
+    monkeypatch.delenv("VITE_TENSORPASS_SITE_KEY", raising=False)
+    resp = TestClient(appmod.create_app()).get("/.well-known/tensorpass-site.txt")
+    assert resp.status_code == 404
+
+
 def test_mcp_mounted(env):
     # The MCP transport is mounted under the app root so the public path is
     # config.MCP_PATH (/api/mcp). The /healthz route is registered first.

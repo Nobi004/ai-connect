@@ -9,8 +9,15 @@ import ApprovalCard from './ApprovalCard'
 // Created once per page so the connection stays open.
 const tools = new McpToolSource('/api/mcp', 'FormDesk')
 
+const STARTER_QUESTIONS = [
+  "What's the policy number on form 3?",
+  'Which forms are invoices?',
+  "What's the date of loss on form 1?",
+]
+
 export default function Chat() {
-  const { turns, send, stop, dropFailedTurn, error, busy, connected } = useAiChat({
+  // `answering` is true with a wallet, an account or free answers left; `connected` misses the last one.
+  const { turns, send, stop, dropFailedTurn, error, busy, answering, free } = useAiChat({
     system: SYSTEM_PROMPT,
     tools,
     approval: APPROVAL_SETTING,
@@ -43,8 +50,28 @@ export default function Chat() {
           <button type="button" onClick={dropFailedTurn}>Try again</button>
         </div>
       )}
-      {!connected && !busy ? (
-        <ConnectButton />
+      {turns.length === 0 && (
+        <div className="starters">
+          {STARTER_QUESTIONS.map((starter) => (
+            <button
+              key={starter}
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (answering) send(starter)
+              }}
+            >
+              {starter}
+            </button>
+          ))}
+        </div>
+      )}
+      {/* Stay on the composer while busy, so Stop remains after the last free answer is taken. */}
+      {!answering && !busy ? (
+        <>
+          {free?.ended && <p className="free-note">Free answers used up. Connect your own AI to keep going.</p>}
+          <ConnectButton />
+        </>
       ) : (
         <form
           className="composer"
@@ -60,13 +87,18 @@ export default function Chat() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask a question"
-            disabled={!connected}
+            disabled={!answering}
           />
-          {connected && <button type="submit">Send</button>}
+          {answering && <button type="submit">Send</button>}
           <button type="button" onClick={stop} disabled={!busy}>
             Stop
           </button>
         </form>
+      )}
+      {typeof free?.left === 'number' && !free.ended && (
+        <p className="free-note">
+          {free.left} free {free.left === 1 ? 'answer' : 'answers'} left
+        </p>
       )}
     </div>
   )

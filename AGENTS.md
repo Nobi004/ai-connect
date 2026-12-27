@@ -23,7 +23,7 @@ Python MCP SDK (`mcp>=2.3,<3`):
 - Tesseract misreads labels (for example "Date. of loss", "Invoice -number"), so make label regexes
   tolerant of stray punctuation between words.
 
-AI Connect (pin `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` to `0.1.24`):
+AI Connect (pin `@tensorpass/aiconnect` and `@tensorpass/aiconnect-react` to `0.1.27`):
 - `McpToolSource` cancels a tool after 60 silent seconds; each progress message resets that timer.
 - An interrupted call tells the model: "Tool error: This action was interrupted. Its outcome is unknown; check before doing it again."
 - Tools with `readOnlyHint` run without an approval card.

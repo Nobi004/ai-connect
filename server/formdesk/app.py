@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import config
@@ -59,6 +59,14 @@ def create_app() -> FastAPI:
         # Render sets RENDER_GIT_COMMIT at deploy time; "dev" locally.
         commit = os.environ.get("RENDER_GIT_COMMIT", "dev")[:7]
         return {"status": "ok", "commit": commit}
+
+    # TensorPass Explore reads this to check that the site key belongs to this domain.
+    @app.get("/.well-known/tensorpass-site.txt")
+    async def tensorpass_site():
+        key = os.environ.get("VITE_TENSORPASS_SITE_KEY", "")
+        if not key:
+            return PlainTextResponse("Not found", status_code=404)
+        return PlainTextResponse(f"tensorpass-key={key}")
 
     # Serve the built web page (only if it exists). The index route and
     # the /assets mount come before the catch-all MCP mount so they win.
