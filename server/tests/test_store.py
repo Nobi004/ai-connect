@@ -16,8 +16,9 @@ def test_save_twice_writes_once(env):
 
 
 def test_get_claim_record(env):
-    assert store.get_claim_record("form-a") is None
+    assert store.get_claim_record("form-a") == {"form_id": "form-a", "exists": False}
     store.save_claim_record("form-a", {"amount": "100.00"})
     got = store.get_claim_record("form-a")
+    assert got["exists"] is True
     assert got["fields"] == {"amount": "100.00"}
     assert got["form_id"] == "form-a"

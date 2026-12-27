@@ -55,11 +55,11 @@ def save_claim_record(form_id: str, fields: dict):
 
 
 def get_claim_record(form_id: str):
-    """Return the saved record for a form, or None if none exists."""
+    """Return the saved record for a form, or {"exists": false} if none exists."""
     conn = _connect()
     row = conn.execute(
         "SELECT fields, saved_at FROM claim_records WHERE form_id = ?", (form_id,)
     ).fetchone()
     if not row:
-        return None
-    return {"form_id": form_id, "fields": json.loads(row[0]), "saved_at": row[1]}
+        return {"form_id": form_id, "exists": False}
+    return {"form_id": form_id, "exists": True, "fields": json.loads(row[0]), "saved_at": row[1]}

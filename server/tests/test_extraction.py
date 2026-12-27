@@ -71,3 +71,14 @@ async def test_bad_form_id_raises(env):
     ctx = FakeCtx()
     with pytest.raises(FormNotFoundError):
         await extraction.extract_fields("nope", ctx=ctx, ocr_fn=fake_ocr)
+
+
+@pytest.mark.anyio
+async def test_cached_call_strips_text(env):
+    ctx = FakeCtx()
+    first = await extraction.extract_fields("form-a", ctx=ctx, ocr_fn=fake_ocr)
+    second = await extraction.extract_fields("form-a", ctx=ctx, ocr_fn=fake_ocr)
+    # Same shape both times: no raw OCR text leaked.
+    assert "text" not in first
+    assert "text" not in second
+    assert first["fields"] == second["fields"]

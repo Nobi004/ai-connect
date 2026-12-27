@@ -11,6 +11,12 @@ from .rules import extract_fields as rule_extract
 _cache = {}  # form_id -> {"form_id", "pages", "fields", "text"}
 
 
+def _public(entry: dict) -> dict:
+    """Return the cache entry without the raw OCR text, so fresh and cached
+    calls have the same shape."""
+    return {k: v for k, v in entry.items() if k != "text"}
+
+
 def cached_texts():
     """Return {form_id: raw OCR text} for every cached extraction."""
     return {fid: entry["text"] for fid, entry in _cache.items()}
@@ -34,7 +40,7 @@ async def extract_fields(form_id, ctx=None, ocr_fn=None):
     """
     validate_form_id(form_id)
     if form_id in _cache:
-        return _cache[form_id]
+        return _public(_cache[form_id])
 
     pages = page_paths(form_id)
     total_pages = len(pages)
@@ -66,7 +72,7 @@ async def extract_fields(form_id, ctx=None, ocr_fn=None):
             "text": "\n".join(combined),
         }
         _cache[form_id] = result
-        return {k: v for k, v in result.items() if k != "text"}
+        return _public(result)
     except anyio.get_cancelled_exc_class():
         # Cancelled: do not cache a partial result.
         raise

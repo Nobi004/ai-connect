@@ -26,3 +26,19 @@ def test_tolerant_of_stray_punctuation():
 
 def test_returns_empty_when_nothing_matches():
     assert rules.extract_fields("hello world, nothing here") == {}
+
+
+def test_policy_fallback_when_labels_and_values_are_columns():
+    # Column-layout OCR: all labels first, all values after. The label rule
+    # must not grab "Date", and the fallback must find CL-55109 with lower
+    # confidence.
+    text = (
+        "Policy Number:\n"
+        "Date:\n"
+        "Amount:\n"
+        "CL-55109\n"
+        "07/05/2026\n"
+        "$4,012.75\n"
+    )
+    found = rules.extract_fields(text)
+    assert found["policy_number"] == {"value": "CL-55109", "confidence": 0.60}

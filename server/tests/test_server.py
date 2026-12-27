@@ -104,3 +104,10 @@ async def test_get_claim_record_bad_form_id(env):
     async with Client(server) as client:
         result = await client.call_tool("get_claim_record", {"form_id": "nope"})
     assert result.is_error is True
+
+
+@pytest.mark.anyio
+async def test_get_claim_record_missing(env):
+    async with Client(server) as client:
+        result = _unwrap(await client.call_tool("get_claim_record", {"form_id": "form-a"}))
+    assert result == {"form_id": "form-a", "exists": False}
