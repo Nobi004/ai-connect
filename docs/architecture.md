@@ -41,13 +41,14 @@ sequenceDiagram
 | search.py | Keyword search over extracted text |
 | store.py | SQLite, run-once save |
 | ratelimit.py | Per-IP rate limit middleware |
-| app.py | FastAPI: `/healthz`, mounts MCP at `/api/mcp`, serves `web/dist` |
+| app.py | FastAPI: `/healthz` (status and live commit), mounts MCP at `/api/mcp`, serves `web/dist` |
 
 ## Deployment
 
 - One origin (no CORS): FastAPI serves the built web page from `web/dist` and mounts the MCP server at `/api/mcp`.
 - Stateless Streamable HTTP with event-stream answers (JSON answers drop progress).
 - Deployed on Render free tier: `https://ai-connect-sv1w.onrender.com/`.
+- A push to `main` runs the CI `test` job; if it passes, the `deploy` job calls a Render deploy hook (kept in the GitHub secret `RENDER_DEPLOY_HOOK_URL`). Render's Auto-Deploy is off.
 
 ## Data rule
 

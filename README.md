@@ -67,7 +67,11 @@ npm ci
 npx tsc --noEmit
 npm test
 npm run lint
+npm run build
 ```
+
+CI (`.github/workflows/ci.yml`) runs these server and page commands on every pull
+request and every push to `main`.
 
 Docker (from the repo root; builds the web page, installs Python 3.12 + Tesseract,
 the server project and the synthetic forms, then serves page and MCP on one origin):
@@ -108,7 +112,8 @@ progress, cancellation, run-once save, rules and the page tests (tool cards, app
 card, approval policy, full tool loop with a fake model session). Live checks on the
 Render deployment (`https://ai-connect-sv1w.onrender.com/`):
 
-- `/healthz` returns `"status":"ok"`
+- `/healthz` returns `{"status":"ok","commit":"<short commit>"}`, so you can see
+  which commit is live (`"dev"` when run locally)
 - The React page loads and shows "not connected" until an AI provider is linked
 
 Still to verify live: connect with ChatGPT/Claude/Gemini, run `list_forms`,
@@ -119,7 +124,6 @@ and same questions on two providers.
 
 - Run the remaining live checks listed above.
 - Record a 2 minute video.
-- MCP tasks (mentioned as next step).
+- MCP tasks.
 - Visitor uploads.
-- CI workflow (`.github/workflows/ci.yml`) and `docs/` folder (move `PLAN.md` to
-  `docs/` and add `docs/architecture.md` with a mermaid diagram).
+- Move `PLAN.md` to `docs/plan.md`.
